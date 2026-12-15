@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fábrica de frases</title>
+<meta name="claude:search" content="Herramienta para crear imágenes de frases en español para páginas de Facebook, hechas solo con HTML y CSS. Se elige una categoría, una plantilla, un color y una tipografía, se edita la frase y la firma, y se descargan en PNG de 1080×1080 o 1080×1350. También arma un lote diario de 5 a 10 imágenes con vista previa y lo descarga en un ZIP. Parecido a un editor de citas o un generador de posts para redes.">
+<style id="ff">/*FONTS*/</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121416);--card:light-dark(#fff,#1c1f22);--ink:light-dark(#1b1d1f,#eceae6);--mut:light-dark(#5d6166,#a3a7ab);--line:light-dark(#dedad3,#30343a);--brand:#0f3d47;--hot:#ff6b35;--hotink:light-dark(#c2410c,#ff8a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:22px 16px 26px}
+header div,main,section.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,46px)/1.05 'Playfair Display',Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:#cfe3e6;max-width:62ch}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px 16px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.stage{position:sticky;top:14px}}
+.stage{display:grid;gap:10px}
+.pv{position:relative;width:100%;overflow:hidden;border-radius:10px;box-shadow:0 10px 30px #0003;background:#ddd}
+.pv>.sc{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--s,.3))}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;color:var(--mut)}
+.meta b{color:var(--ink);font-weight:700}
+.ok{color:light-dark(#15803d,#4ade80)}.warn{color:var(--hotink)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:16px}
+label,.lbl{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea,input[type=text],select{width:100%;font:16px/1.4 Poppins,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+button{font:600 15px Poppins,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button.main{background:var(--hot);border-color:var(--hot);color:#1a0b03}
+button.dark{background:var(--brand);border-color:var(--brand);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.chips button{min-height:40px;padding:6px 12px;font-size:14px}
+.sw{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;padding:2px;background:var(--card)}
+input[type=range]{width:100%;accent-color:var(--hot)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;margin:0}
+.chk input{width:20px;height:20px;accent-color:var(--hot)}
+section.wrap{padding:8px 16px 28px}
+h2{font:700 clamp(24px,3.4vw,32px)/1.1 'Playfair Display',Georgia,serif;margin:10px 0 6px}
+.sub{color:var(--mut);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:8px}
+.tile.on{outline:3px solid var(--hot)}
+.tile .pv{border-radius:6px;box-shadow:none}
+.tile small{color:var(--mut);font-size:13px}
+.tile .row button{flex:1;min-height:40px;padding:6px 8px;font-size:14px}
+.status{min-height:24px;font-size:14px;color:var(--mut)}
+.editing{display:none;background:light-dark(#fff1e8,#3a2216);border-radius:8px;padding:8px 12px;font-size:14px;align-items:center;justify-content:space-between;gap:8px}
+.editing.show{display:flex}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details ul{padding-left:20px;margin:10px 0 0}details li{margin:6px 0;max-width:75ch}
+.stagehost{position:fixed;left:-30000px;top:0;pointer-events:none}
+
+/* ===== Plantillas de imagen (tamaño real 1080 px de ancho) ===== */
+.card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:120px 110px;background:var(--bg);color:var(--fg);font-family:var(--ff);-webkit-font-smoothing:antialiased}
+.card .tag{position:relative;z-index:2;font:700 46px/1.2 Poppins,sans-serif;flex:none}
+.card .box{position:relative;z-index:2;flex:1;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:56px 0}
+.card .q{margin:0;width:100%;font-family:var(--ff);font-weight:var(--fw);font-style:var(--fs);line-height:var(--lh);text-transform:var(--tt);letter-spacing:var(--ls);text-wrap:balance;overflow-wrap:normal;word-break:normal;hyphens:none}
+.card .sig{position:relative;z-index:2;flex:none;font:500 40px/1.2 Montserrat,sans-serif;opacity:.9}
+.card .deco{position:absolute;z-index:1;pointer-events:none}
+
+.t-solido{--bg:var(--a)}
+.t-solido .mk{left:70px;top:10px;font:700 420px/1 'Playfair Display',serif;opacity:.16}
+.t-solido .tag{opacity:.9}
+
+.t-papel{--bg:#faf6ee;--fg:#24211d}
+.t-papel .mk{left:50%;top:70px;transform:translateX(-50%);font:700 300px/1 'Playfair Display',serif;color:var(--a)}
+.t-papel .tag{color:var(--a);margin-top:150px}
+.t-papel .sig{color:#5b544b}
+.t-papel .fr{inset:36px;border:2px solid #e6ddcd}
+
+.t-noche{--bg:radial-gradient(circle at 75% 15%,#27306a 0,#121838 45%,#0a0e24 100%);--fg:#f5f1e8}
+.t-noche .stars{inset:0;background-image:radial-gradient(2px 2px at 8% 12%,#fff 50%,#0000 52%),radial-gradient(3px 3px at 22% 30%,#fffc 50%,#0000 52%),radial-gradient(2px 2px at 40% 8%,#fff 50%,#0000 52%),radial-gradient(2px 2px at 58% 22%,#fffa 50%,#0000 52%),radial-gradient(3px 3px at 12% 70%,#fff9 50%,#0000 52%),radial-gradient(2px 2px at 88% 52%,#fff 50%,#0000 52%),radial-gradient(2px 2px at 70% 88%,#fffb 50%,#0000 52%),radial-gradient(3px 3px at 33% 92%,#fff8 50%,#0000 52%),radial-gradient(2px 2px at 93% 82%,#fff 50%,#0000 52%),radial-gradient(2px 2px at 50% 60%,#fff6 50%,#0000 52%),radial-gradient(2px 2px at 4% 44%,#fffa 50%,#0000 52%),radial-gradient(3px 3px at 64% 4%,#fff 50%,#0000 52%)}
+.t-noche .moon{right:110px;top:90px;width:170px;height:170px;border-radius:50%;box-shadow:-34px 20px 0 0 #f6e7b8}
+.t-noche .tag{font:700 76px/1.1 'Dancing Script',cursive;color:var(--a2);margin-top:30px;align-self:flex-start}
+.t-noche .sig{color:#cdd3ee}
+
+.t-amanecer{--bg:linear-gradient(170deg,var(--a3) 0%,var(--a) 100%)}
+.t-amanecer .sun{left:50%;bottom:-330px;width:760px;height:760px;margin-left:-380px;border-radius:50%;background:radial-gradient(circle,#fff6 0,#fff3 55%,#fff0 70%)}
+.t-amanecer .tag{font:700 92px/1.1 'Dancing Script',cursive}
+.t-amanecer .q{text-shadow:0 2px 18px #0002}
+
+.t-marco{--bg:#fff;--fg:#17191c}
+.t-marco .fr{inset:56px;border:14px solid var(--a)}
+.t-marco .tag{color:var(--a);margin-top:10px}
+.t-marco .sig{color:var(--a);font-weight:800}
+.t-marco{padding:150px 140px}
+
+.t-bloque{--bg:#121212;--fg:#fff;align-items:flex-start;text-align:left}
+.t-bloque .tag{background:var(--a);color:var(--ac);padding:10px 26px;border-radius:6px}
+.t-bloque .bar{left:0;right:0;bottom:0;height:28px;background:var(--a)}
+.t-bloque .box{justify-content:flex-start}
+.t-bloque .sig{color:#b9b9b9;margin-bottom:10px}
+
+.t-minimal{--bg:#fff;--fg:#141414;align-items:flex-start;text-align:left}
+.t-minimal .tag{color:#4a4a4a;display:flex;align-items:center;gap:18px}
+.t-minimal .tag::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--a)}
+.t-minimal .box{justify-content:flex-start}
+.t-minimal .sig{display:flex;align-items:center;gap:20px;color:#4a4a4a}
+.t-minimal .sig::before{content:"";width:70px;height:6px;background:var(--a);border-radius:3px}
+
+.t-dividido{--bg:#fff;--fg:#1b1b1b;padding-top:0}
+.t-dividido .band{left:0;right:0;top:0;height:31%;background:var(--a)}
+.t-dividido .tag{height:31%;display:flex;align-items:center;justify-content:center;font:700 100px/1 'Dancing Script',cursive;color:var(--ac);margin-bottom:40px;width:100%}
+.t-dividido .sig{color:#555}
+.t-dividido.v .tag{height:29%}.t-dividido.v .band{height:29%}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Fábrica de frases</h1>
+  <p>Crea imágenes de frases en español para tu página de Facebook, listas en PNG. Todo se diseña con código y nada se publica solo: tú decides qué subir y cuándo.</p>
+</div></header>
+
+<main>
+  <div class="stage">
+    <div class="pv" id="pv"><div class="sc" id="sc"></div></div>
+    <div class="meta" id="meta"></div>
+    <div class="row">
+      <button class="main" id="dl">Descargar PNG</button>
+      <button id="rnd">Otra frase al azar</button>
+    </div>
+    <div class="status" id="st1" role="status"></div>
+  </div>
+
+  <div class="panel">
+    <div class="editing" id="editing"><span id="edtxt"></span><button id="edoff">Terminar</button></div>
+    <div class="two">
+      <div><label for="cat">Categoría</label><select id="cat"></select></div>
+      <div><span class="lbl">Formato</span><div class="row chips" id="fmt">
+        <button data-v="v">Vertical 1080×1350</button><button data-v="c">Cuadrado 1080×1080</button></div></div>
+    </div>
+    <div><label for="txt">Frase</label><textarea id="txt" maxlength="260"></textarea></div>
+    <div><span class="lbl">Plantilla</span><div class="row chips" id="tpl"></div></div>
+    <div><span class="lbl">Color de acento</span><div class="row" id="acc"></div></div>
+    <div class="two">
+      <div><label for="font">Tipografía</label><select id="font"></select></div>
+      <div><label for="sig">Tu firma o marca al pie</label><input type="text" id="sig" maxlength="40" placeholder="Por ejemplo: @TuPágina"></div>
+    </div>
+    <div class="two">
+      <div><label for="sz">Tamaño de letra: <span id="szv"></span></label><input type="range" id="sz" min="60" max="100" step="5"></div>
+      <div style="align-self:end"><label class="chk"><input type="checkbox" id="showtag"> Mostrar la categoría en la imagen</label></div>
+    </div>
+  </div>
+</main>
+
+<section class="wrap">
+  <h2>Lote del día</h2>
+  <p class="sub">Arma entre 5 y 10 imágenes variadas. El lote de hoy siempre sale igual durante el día; «Otro lote» lo cambia al azar. Toca «Editar» para retocar una imagen en el editor de arriba.</p>
+  <div class="panel">
+    <div class="two">
+      <div><label for="bn">Cantidad</label><select id="bn"></select></div>
+      <div><label for="bt">Plantillas</label><select id="bt"><option value="mix">Variadas según la categoría</option><option value="same">La misma del editor</option></select></div>
+      <div><label for="bc">Colores</label><select id="bc"><option value="mix">Variados</option><option value="same">El acento del editor</option></select></div>
+    </div>
+    <div><span class="lbl">Categorías del lote</span><div class="row chips" id="bcats"></div></div>
+    <div class="row">
+      <button class="dark" id="today">Generar lote de hoy</button>
+      <button id="other">Otro lote al azar</button>
+      <button class="main" id="zip">Descargar todo (.zip)</button>
+    </div>
+    <div class="status" id="st2" role="status"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="wrap">
+  <details>
+    <summary>Lo que funciona en Facebook (y por qué la herramienta está hecha así)</summary>
+    <ul>
+      <li><b>Vertical 1080×1350 (4:5)</b> ocupa más pantalla en el teléfono que el cuadrado, así que la gente se detiene más en tu publicación. Úsalo como formato principal y deja el cuadrado 1080×1080 para carruseles, porque ahí Facebook recorta a 1:1.</li>
+      <li><b>Frases cortas:</b> lo ideal son de 8 a 20 palabras, que se leen de un vistazo. El contador debajo de la imagen te avisa cuando una frase se alarga.</li>
+      <li><b>Contraste alto:</b> texto oscuro sobre fondo claro o blanco sobre color fuerte. La herramienta elige sola el color del texto y muestra el contraste; 4.5:1 es el mínimo para leer bien, y 7:1 o más es lo ideal.</li>
+      <li><b>Letra grande y gruesa:</b> serif en negrita para fe y reflexión, sans gruesa para motivación, cursiva solo para la etiqueta. El tamaño se ajusta solo para que la frase ocupe el espacio sin salirse.</li>
+      <li><b>Categorías que más se comparten:</b> buenos días y buenas noches (rutina diaria), fe y esperanza, familia, gratitud, motivación y reflexión. El lote las alterna y las ordena de la mañana a la noche.</li>
+      <li><b>Contenido original:</b> desde 2025, Meta reduce el alcance y puede quitar la monetización a cuentas que suben contenido repetido de otros. Por eso todas las frases son propias, y tu firma al pie marca la autoría.</li>
+      <li><b>Publica tú mismo:</b> la herramienta no se conecta a Facebook ni a otros servicios. Descarga, revisa y publica cuando quieras.</li>
+    </ul>
+  </details>
+</section>
+
+<div class="stagehost" id="host" aria-hidden="true"></div>
+
+<script>/*LIBS*/</script>
+<script>/*FRASES*/</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ORDER=['buenosdias','fe','motivacion','gratitud','familia','reflexion','buenasnoches'];
+const PAL=[['#E4572E','Coral'],['#9E2A2B','Vino'],['#D6457A','Rosa'],['#F28F3B','Naranja'],['#C9A227','Dorado'],['#2A9D8F','Turquesa'],['#1F7A4D','Verde'],['#2F5DA8','Azul'],['#6A4C93','Morado'],['#2B2D42','Grafito']];
+const TPL={
+  solido:{name:'Sólido',font:'playfair',deco:'<div class="deco mk">“</div>',max:132},
+  papel:{name:'Papel',font:'lora',deco:'<div class="deco fr"></div><div class="deco mk">“</div>',max:120},
+  noche:{name:'Noche',font:'playfair',deco:'<div class="deco stars"></div><div class="deco moon"></div>',max:124},
+  amanecer:{name:'Amanecer',font:'poppins',deco:'<div class="deco sun"></div>',max:124},
+  marco:{name:'Marco',font:'montserrat',deco:'<div class="deco fr"></div>',max:118},
+  bloque:{name:'Bloque',font:'bebas',deco:'<div class="deco bar"></div>',max:190},
+  minimal:{name:'Minimal',font:'poppins',deco:'',max:124},
+  dividido:{name:'Dividido',font:'playfair',deco:'<div class="deco band"></div>',max:118}
+};
+const FONTS={
+  playfair:{name:'Playfair (elegante)',ff:"'Playfair Display',Georgia,serif",fw:700,fs:'normal',lh:1.16},
+  playfairi:{name:'Playfair cursiva',ff:"'Playfair Display',Georgia,serif",fw:700,fs:'italic',lh:1.16},
+  lora:{name:'Lora cursiva (cálida)',ff:"Lora,Georgia,serif",fw:500,fs:'italic',lh:1.22},
+  loras:{name:'Lora (clásica)',ff:"Lora,Georgia,serif",fw:600,fs:'normal',lh:1.2},
+  montserrat:{name:'Montserrat (fuerte)',ff:"Montserrat,Arial,sans-serif",fw:800,fs:'normal',lh:1.14},
+  poppins:{name:'Poppins (moderna)',ff:"Poppins,Arial,sans-serif",fw:700,fs:'normal',lh:1.18},
+  bebas:{name:'Bebas (impacto)',ff:"'Bebas Neue',Impact,sans-serif",fw:400,fs:'normal',lh:1.0,tt:'uppercase',ls:'.01em'},
+  dancing:{name:'Dancing (manuscrita)',ff:"'Dancing Script',cursive",fw:700,fs:'normal',lh:1.12}
+};
+
+// ---------- color ----------
+const hex2=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const rgbh=a=>'#'+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mix=(h,w,t)=>{const a=hex2(h),b=hex2(w);return rgbh(a.map((v,i)=>v+(b[i]-v)*t))};
+const lum=h=>{const c=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(x,y)=>{const a=lum(x),b=lum(y);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)};
+const onColor=h=>ratio(h,'#ffffff')>=ratio(h,'#151515')?'#ffffff':'#151515';
+// Colores de una imagen: fondo de referencia (para medir contraste) y texto.
+function colors(d){
+  const a=d.accent,t=d.tpl;
+  if(t==='solido')return{bg:a,fg:onColor(a)};
+  if(t==='amanecer'){const m=mix(a,'#ffffff',.18);return{bg:m,fg:onColor(m)}}
+  if(t==='noche')return{bg:'#121838',fg:'#f5f1e8'};
+  if(t==='papel')return{bg:'#faf6ee',fg:'#24211d'};
+  if(t==='bloque')return{bg:'#121212',fg:'#ffffff'};
+  if(t==='marco')return{bg:'#ffffff',fg:'#17191c'};
+  if(t==='minimal')return{bg:'#ffffff',fg:'#141414'};
+  return{bg:'#ffffff',fg:'#1b1b1b'};
+}
+
+// ---------- tarjeta ----------
+function cardHTML(d){
+  const T=TPL[d.tpl],F=FONTS[d.font==='auto'?T.font:d.font],H=d.fmt==='v'?1350:1080,c=colors(d);
+  const a2=lum(d.accent)<.18?mix(d.accent,'#ffffff',.55):d.accent;
+  const st=`width:1080px;height:${H}px;--a:${d.accent};--a2:${a2};--a3:${mix(d.accent,'#ffffff',.45)};--ac:${onColor(d.accent)};--fg:${c.fg};--ff:${F.ff};--fw:${F.fw};--fs:${F.fs};--lh:${F.lh};--tt:${F.tt||'none'};--ls:${F.ls||'normal'}`;
+  const sty=d.tpl==='solido'||d.tpl==='amanecer'?st:st.replace(/--fg:[^;]+;/,'');
+  return `<div class="card t-${d.tpl} ${d.fmt}" style="${sty}">${T.deco}`+
+    (d.showTag||d.tpl==='dividido'?`<div class="tag">${esc(CATS[d.cat].tag)}</div>`:'')+
+    `<div class="box"><p class="q">${esc(d.text)}</p></div>`+
+    (d.sig?`<div class="sig">${esc(d.sig)}</div>`:'')+`</div>`;
+}
+// Ajusta la letra al mayor tamaño que cabe sin salirse, y luego aplica la escala del usuario.
+function fit(card,d){
+  const box=card.querySelector('.box'),q=card.querySelector('.q');
+  const max=TPL[d.tpl].max*(d.font==='bebas'&&d.tpl!=='bloque'?1.35:1)*(d.font!=='bebas'&&d.font!=='auto'&&d.tpl==='bloque'?.62:1);
+  let lo=30,hi=max;
+  const ok=()=>q.scrollHeight<=box.clientHeight&&box.scrollWidth<=box.clientWidth+1;
+  for(let i=0;i<14;i++){const m=(lo+hi)/2;q.style.fontSize=m+'px';ok()?lo=m:hi=m}
+  q.style.fontSize=Math.max(30,lo*(d.size/100))+'px';
+  return Math.round(lo*(d.size/100));
+}
+function renderInto(sc,d){sc.innerHTML=cardHTML(d);return fit(sc.firstElementChild,d)}
+function scaleBox(pv,d){
+  const H=d.fmt==='v'?1350:1080;pv.style.aspectRatio=`1080/${H}`;
+  pv.firstElementChild.style.setProperty('--s',pv.clientWidth/1080);
+}
+
+// ---------- estado ----------
+const KEY='frasesfb.v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const S=Object.assign({cat:'buenosdias',text:'',tpl:'amanecer',accent:'#F28F3B',font:'auto',fmt:'v',sig:'',size:100,showTag:true,bn:10,bt:'mix',bc:'mix',bcats:ORDER.slice()},saved);
+S.text=S.text||CATS[S.cat].list[0];
+const persist=()=>{try{const{cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats}=S;localStorage.setItem(KEY,JSON.stringify({cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats}))}catch(e){}};
+let batch=[],editIdx=-1;
+
+// ---------- azar con semilla ----------
+const hash=s=>{let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0};
+const rngOf=seed=>{let a=hash(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const pick=(arr,r)=>arr[Math.floor(r()*arr.length)];
+
+// ---------- controles ----------
+$('cat').innerHTML=ORDER.map(k=>`<option value="${k}">${CATS[k].name} (${CATS[k].list.length})</option>`).join('');
+$('tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<button data-v="${k}">${t.name}</button>`).join('');
+$('acc').innerHTML=PAL.map(([h,n])=>`<button class="sw" data-v="${h}" style="background:${h}" aria-label="${n}" title="${n}"></button>`).join('')+'<input type="color" id="cc" aria-label="Otro color" title="Otro color">';
+$('font').innerHTML='<option value="auto">Según la plantilla</option>'+Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${f.name}</option>`).join('');
+$('bn').innerHTML=[5,6,7,8,9,10].map(n=>`<option value="${n}">${n} imágenes</option>`).join('');
+$('bcats').innerHTML=ORDER.map(k=>`<button data-v="${k}">${CATS[k].name}</button>`).join('');
+
+function syncControls(){
+  $('cat').value=S.cat;$('txt').value=S.text;$('font').value=S.font;$('sig').value=S.sig;$('sz').value=S.size;
+  $('szv').textContent=S.size===100?'automático (lo más grande que cabe)':S.size+' %';
+  $('showtag').checked=S.showTag;$('cc').value=S.accent.length===7?S.accent:'#000000';
+  for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.v===S.fmt);
+  for(const b of $('tpl').children)b.setAttribute('aria-pressed',b.dataset.v===S.tpl);
+  for(const b of $('acc').querySelectorAll('.sw'))b.setAttribute('aria-pressed',b.dataset.v.toLowerCase()===S.accent.toLowerCase());
+  $('bn').value=S.bn;$('bt').value=S.bt;$('bc').value=S.bc;
+  for(const b of $('bcats').children)b.setAttribute('aria-pressed',S.bcats.includes(b.dataset.v));
+}
+const cur=()=>({cat:S.cat,text:S.text,tpl:S.tpl,accent:S.accent,font:S.font,fmt:S.fmt,sig:S.sig,size:S.size,showTag:S.showTag});
+
+function draw(){
+  const d=cur();scaleBox($('pv'),d);const px=renderInto($('sc'),d);
+  const w=d.text.trim().split(/\s+/).filter(Boolean).length,c=colors(d),r=ratio(c.bg,c.fg);
+  const wc=w>=6&&w<=20?'ok':'warn',rc=r>=7?'ok':r>=4.5?'':'warn';
+  $('meta').innerHTML=`<span><b>${d.fmt==='v'?'1080×1350':'1080×1080'}</b></span><span class="${wc}">${w} palabras${w>20?' · conviene acortarla':w<6?' · muy corta':' · buen largo'}</span><span class="${rc}">Contraste ${r.toFixed(1)}:1${r>=7?' · excelente':r>=4.5?' · bueno':' · bajo, elige otro color'}</span><span>Letra ${px} px</span>`;
+  if(editIdx>=0){batch[editIdx]=d;drawTile(editIdx)}
+  persist();
+}
+function setEditing(i){
+  editIdx=i;$('editing').classList.toggle('show',i>=0);
+  if(i>=0)$('edtxt').textContent=`Editando la imagen ${i+1} del lote. Los cambios se guardan en el lote.`;
+  for(const t of $('grid').children)t.classList.toggle('on',+t.dataset.i===i);
+}
+
+$('cat').onchange=e=>{S.cat=e.target.value;S.text=pick(CATS[S.cat].list,Math.random);syncControls();draw()};
+$('txt').oninput=e=>{S.text=e.target.value;draw()};
+$('fmt').onclick=e=>{const v=e.target.dataset.v;if(v){S.fmt=v;syncControls();draw()}};
+$('tpl').onclick=e=>{const v=e.target.dataset.v;if(v){S.tpl=v;syncControls();draw()}};
+$('acc').onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v){S.accent=v;syncControls();draw()}};
+$('cc').oninput=e=>{S.accent=e.target.value;syncControls();draw()};
+$('font').onchange=e=>{S.font=e.target.value;draw()};
+$('sig').oninput=e=>{S.sig=e.target.value;draw()};
+$('sz').oninput=e=>{S.size=+e.target.value;syncControls();draw()};
+$('showtag').onchange=e=>{S.showTag=e.target.checked;draw()};
+$('rnd').onclick=()=>{const l=CATS[S.cat].list.filter(t=>t!==S.text);S.text=pick(l,Math.random);syncControls();draw()};
+$('edoff').onclick=()=>setEditing(-1);
+$('bn').onchange=e=>{S.bn=+e.target.value;persist()};
+$('bt').onchange=e=>{S.bt=e.target.value;persist()};
+$('bc').onchange=e=>{S.bc=e.target.value;persist()};
+$('bcats').onclick=e=>{const v=e.target.dataset.v;if(!v)return;
+  S.bcats=S.bcats.includes(v)?S.bcats.filter(x=>x!==v):ORDER.filter(k=>k===v||S.bcats.includes(k));
+  if(!S.bcats.length)S.bcats=[v];syncControls();persist()};
+
+// ---------- lote ----------
+function makeBatch(seed){
+  const r=rngOf(seed+'|'+S.bn+'|'+S.bcats.join(',')),n=S.bn,cats=S.bcats.slice(),out=[],used=new Set();
+  // reparte las categorías: todas aparecen; las que sobran se eligen al azar
+  let list=[];while(list.length<n){const c=cats.slice().sort(()=>r()-.5);list=list.concat(c)}
+  list=list.slice(0,n).sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y));
+  let lastT='',lastA='';
+  for(const cat of list){
+    let text;do{text=pick(CATS[cat].list,r)}while(used.has(text));used.add(text);
+    let tpl=S.tpl;if(S.bt==='mix'){let g=0;do{tpl=pick(CATS[cat].tpls,r)}while(tpl===lastT&&g++<6)}
+    let accent=S.accent;if(S.bc==='mix'){let g=0;do{accent=pick(PAL,r)[0]}while(accent===lastA&&g++<6)}
+    lastT=tpl;lastA=accent;
+    out.push({cat,text,tpl,accent,font:'auto',fmt:S.fmt,sig:S.sig,size:100,showTag:true});
+  }
+  return out;
+}
+function drawTile(i){
+  const t=$('grid').children[i];if(!t)return;const d=batch[i],pv=t.querySelector('.pv');
+  scaleBox(pv,d);renderInto(pv.firstElementChild,d);
+  t.querySelector('small').textContent=`${i+1}. ${CATS[d.cat].name} · ${TPL[d.tpl].name}`;
+}
+function drawBatch(){
+  $('grid').innerHTML=batch.map((d,i)=>`<div class="tile" data-i="${i}"><div class="pv"><div class="sc"></div></div><small></small><div class="row"><button data-a="ed">Editar</button><button data-a="dl">PNG</button></div></div>`).join('');
+  batch.forEach((d,i)=>drawTile(i));setEditing(-1);
+}
+$('grid').onclick=async e=>{
+  const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.tile').dataset.i;
+  if(a==='ed'){Object.assign(S,batch[i]);syncControls();setEditing(i);draw();$('pv').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(a==='dl')await saveOne(batch[i],fname(batch[i],i),e.target,$('st2'));
+};
+$('today').onclick=()=>{batch=makeBatch(today());drawBatch();$('st2').textContent=`Lote de hoy (${today()}): ${batch.length} imágenes.`};
+$('other').onclick=()=>{batch=makeBatch(String(Math.random()));drawBatch();$('st2').textContent=`Lote nuevo al azar: ${batch.length} imágenes.`};
+
+// ---------- exportar ----------
+const FONT_CSS=$('ff').textContent;
+let warmed=false,dlCap=null,dlP=null;
+if(window.claude&&claude.use){dlP=claude.use('downloads').then(x=>dlCap=x).catch(()=>null)}
+async function toBlob(d){
+  const host=$('host');host.innerHTML=cardHTML(d);const card=host.firstElementChild;fit(card,d);
+  const o={width:1080,height:d.fmt==='v'?1350:1080,pixelRatio:1,fontEmbedCSS:FONT_CSS,cacheBust:false};
+  if(!warmed){await htmlToImage.toBlob(card,o);warmed=true}
+  const b=await htmlToImage.toBlob(card,o);host.innerHTML='';return b;
+}
+async function saveFile(name,blob){
+  if(dlP&&!dlCap)await Promise.race([dlP,new Promise(r=>setTimeout(r,4000))]);
+  if(dlCap){await dlCap.save({filename:name,data:blob});return}
+  if(window.claude)throw{code:'unavailable'};
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const fname=(d,i)=>`frase-${today()}-${i==null?'editor':String(i+1).padStart(2,'0')}-${slug(CATS[d.cat].name)}.png`;
+const errMsg=e=>e&&e.code==='declined'?'Descarga cancelada.':e&&(e.code==='unavailable'||e.code==='host_unavailable')?'Aquí no se puede descargar. Abre la herramienta en un navegador o en la computadora.':'No se pudo descargar. Inténtalo otra vez.';
+async function saveOne(d,name,btn,st){
+  btn.disabled=true;st.textContent='Preparando PNG…';
+  try{await saveFile(name,await toBlob(d));st.textContent=`Listo: ${name}`}catch(e){st.textContent=errMsg(e)}
+  btn.disabled=false;
+}
+$('dl').onclick=e=>saveOne(cur(),fname(cur(),editIdx>=0?editIdx:null),e.target,$('st1'));
+$('zip').onclick=async e=>{
+  if(!batch.length)return;const b=e.target;b.disabled=true;const st=$('st2');
+  try{const z=new JSZip();
+    for(let i=0;i<batch.length;i++){st.textContent=`Preparando imagen ${i+1} de ${batch.length}…`;z.file(fname(batch[i],i),await toBlob(batch[i]))}
+    st.textContent='Comprimiendo…';const blob=await z.generateAsync({type:'blob'});
+    await saveFile(`frases-${today()}.zip`,blob);st.textContent=`Listo: ${batch.length} imágenes en frases-${today()}.zip`;
+  }catch(err){st.textContent=errMsg(err)}
+  b.disabled=false;
+};
+window.__frases={toBlob,getBatch:()=>batch,cardHTML};
+
+// ---------- inicio ----------
+const ro=new ResizeObserver(()=>{scaleBox($('pv'),cur());for(const t of $('grid').children)scaleBox(t.querySelector('.pv'),batch[+t.dataset.i])});
+const fontsReady=Promise.all(['700 40px "Playfair Display"','italic 700 40px "Playfair Display"','italic 500 40px Lora','600 40px Lora','800 40px Montserrat','500 40px Montserrat','700 40px Poppins','600 40px Poppins','400 40px "Bebas Neue"','700 40px "Dancing Script"'].map(f=>document.fonts.load(f))).catch(()=>{});
+syncControls();
+fontsReady.then(()=>{draw();batch=makeBatch(today());drawBatch();$('st2').textContent=`Lote de hoy (${today()}): ${batch.length} imágenes.`;ro.observe(document.body);document.body.dataset.ready='1'});
+}
+</script>
+</body>
+</html>
