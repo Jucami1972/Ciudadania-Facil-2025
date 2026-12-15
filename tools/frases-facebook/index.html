@@ -62,6 +62,11 @@ h2{font:700 clamp(24px,3.4vw,32px)/1.1 'Playfair Display',Georgia,serif;margin:1
 .tile small{color:var(--mut);font-size:13px}
 .tile .row button{flex:1;min-height:40px;padding:6px 8px;font-size:14px}
 .status{min-height:24px;font-size:14px;color:var(--mut)}
+.copy{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.copy textarea{min-height:270px}
+.chks{gap:6px 16px}.chks .chk{font-size:14px}
+.tile details{font-size:14px}.tile summary{min-height:36px;display:flex;align-items:center;color:var(--hotink)}
+.cpt{white-space:pre-wrap;margin:6px 0 8px;font-size:13px;line-height:1.45;max-height:220px;overflow:auto}
 .editing{display:none;background:light-dark(#fff1e8,#3a2216);border-radius:8px;padding:8px 12px;font-size:14px;align-items:center;justify-content:space-between;gap:8px}
 .editing.show{display:flex}
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
@@ -139,6 +144,17 @@ details ul{padding-left:20px;margin:10px 0 0}details li{margin:6px 0;max-width:7
       <button id="rnd">Otra frase al azar</button>
     </div>
     <div class="status" id="st1" role="status"></div>
+    <div class="copy">
+      <label for="cp" style="margin:0">Texto para la publicación</label>
+      <textarea id="cp"></textarea>
+      <div class="row chks">
+        <label class="chk"><input type="checkbox" id="ce"> Emojis</label>
+        <label class="chk"><input type="checkbox" id="ct"> Hashtags</label>
+        <label class="chk"><input type="checkbox" id="cs"> Versión corta</label>
+      </div>
+      <div class="row"><button id="cpnew">Otro texto</button><button class="dark" id="cpcopy">Copiar texto</button></div>
+      <div class="status" id="st3" role="status"></div>
+    </div>
   </div>
 
   <div class="panel">
@@ -164,7 +180,7 @@ details ul{padding-left:20px;margin:10px 0 0}details li{margin:6px 0;max-width:7
 
 <section class="wrap">
   <h2>Lote del día</h2>
-  <p class="sub">Arma entre 5 y 10 imágenes variadas. El lote de hoy siempre sale igual durante el día; «Otro lote» lo cambia al azar. Toca «Editar» para retocar una imagen en el editor de arriba.</p>
+  <p class="sub">Arma entre 5 y 10 imágenes variadas, cada una con su texto para publicar. El lote de hoy siempre sale igual durante el día; «Otro lote» lo cambia al azar. Toca «Editar» para retocar una imagen en el editor de arriba.</p>
   <div class="panel">
     <div class="two">
       <div><label for="bn">Cantidad</label><select id="bn"></select></div>
@@ -176,6 +192,7 @@ details ul{padding-left:20px;margin:10px 0 0}details li{margin:6px 0;max-width:7
       <button class="dark" id="today">Generar lote de hoy</button>
       <button id="other">Otro lote al azar</button>
       <button class="main" id="zip">Descargar todo (.zip)</button>
+      <button id="cpall">Copiar todos los textos</button>
     </div>
     <div class="status" id="st2" role="status"></div>
   </div>
@@ -192,6 +209,7 @@ details ul{padding-left:20px;margin:10px 0 0}details li{margin:6px 0;max-width:7
       <li><b>Letra grande y gruesa:</b> serif en negrita para fe y reflexión, sans gruesa para motivación, cursiva solo para la etiqueta. El tamaño se ajusta solo para que la frase ocupe el espacio sin salirse.</li>
       <li><b>Categorías que más se comparten:</b> buenos días y buenas noches (rutina diaria), fe y esperanza, familia, gratitud, motivación y reflexión. El lote las alterna y las ordena de la mañana a la noche.</li>
       <li><b>Contenido original:</b> desde 2025, Meta reduce el alcance y puede quitar la monetización a cuentas que suben contenido repetido de otros. Por eso todas las frases son propias, y tu firma al pie marca la autoría.</li>
+      <li><b>Texto de la publicación:</b> cada imagen trae su texto con gancho, una idea corta, una pregunta para conversar, tu firma y 3 hashtags. No usa «comenta», «comparte» ni «etiqueta a…», porque Facebook castiga ese cebo de interacción con menos alcance. Una pregunta de verdad genera comentarios sin ese riesgo.</li>
       <li><b>Publica tú mismo:</b> la herramienta no se conecta a Facebook ni a otros servicios. Descarga, revisa y publica cuando quieras.</li>
     </ul>
   </details>
@@ -406,6 +424,62 @@ const CATS = {
     ]
   }
 };
+
+// Banco para el texto de cada publicación (copy). Original, por categoría.
+// {e} se reemplaza por el emoji de la categoría o se quita si los emojis están apagados.
+// Las preguntas invitan a conversar sin pedir «comenta», «comparte» o «etiqueta»,
+// que Facebook considera cebo de interacción y castiga con menos alcance.
+const COPY = {
+  buenosdias: {
+    e: '☀️',
+    hooks: ['¡Buenos días! {e}', 'Arrancamos el día con fe {e}', 'Que este día te trate bonito {e}', 'Un mensaje para empezar la mañana {e}', 'Café, fe y ganas: así empieza hoy {e}', 'Para ti, que ya estás de pie {e}'],
+    bodies: ['Guarda esta frase para leerla cuando el día se ponga pesado.', 'No importa cómo terminó ayer: hoy tienes otra oportunidad.', 'Respira hondo, da gracias y sal con todo.', 'Que hoy te pasen cosas buenas y que tú seas una de ellas para alguien.', 'Empieza despacio, pero empieza con ánimo.', 'Lo que siembres esta mañana se nota en la tarde.'],
+    questions: ['¿Con qué empiezas tu mañana: café o té?', '¿Qué es lo primero que agradeces hoy?', '¿Desde qué ciudad nos lees esta mañana?', '¿Qué plan bonito tienes para hoy?', '¿A quién le mandarías este buenos días?', '¿Cómo amaneciste hoy?'],
+    tags: ['#BuenosDías', '#FelizDía', '#FrasesDelDía', '#Bendiciones', '#MensajesDeBuenosDías', '#DíaBendecido']
+  },
+  fe: {
+    e: '🙏',
+    hooks: ['Para quien hoy necesita fe {e}', 'Una palabra de esperanza {e}', 'Si estás esperando una respuesta, lee esto {e}', 'Dios no se olvida de ti {e}', 'Para leer con calma {e}', 'Que esta frase llegue a quien la necesita {e}'],
+    bodies: ['A veces la respuesta tarda, pero llega a su tiempo.', 'Sigue orando aunque todavía no veas cambios.', 'Lo que hoy pesa, Dios lo puede cargar contigo.', 'No sueltes tu fe: es lo que te sostiene en los días difíciles.', 'Hay procesos que no se entienden hasta que terminan.', 'La esperanza también se cuida, igual que una planta.'],
+    questions: ['¿Qué estás poniendo hoy en manos de Dios?', '¿Por qué o por quién estás orando esta semana?', '¿Qué versículo te da fuerza en los días difíciles?', '¿Cuándo sentiste que Dios te respondió a tiempo?', '¿Qué te ayuda a mantener la fe cuando todo se complica?', '¿Qué le dirías a alguien que está perdiendo la esperanza?'],
+    tags: ['#Fe', '#Esperanza', '#Dios', '#Bendiciones', '#FrasesCristianas', '#Confianza']
+  },
+  motivacion: {
+    e: '💪',
+    hooks: ['Para ti, que estás luchando por algo {e}', 'Léelo antes de rendirte {e}', 'Recordatorio del día {e}', 'Hoy toca seguir {e}', 'Esto es para los que no se rinden {e}', 'Un empujón para hoy {e}'],
+    bodies: ['Nadie ve el esfuerzo de todos los días, pero un día se va a notar.', 'No tienes que hacerlo perfecto; tienes que hacerlo.', 'Cada pequeño avance cuenta, aunque parezca poco.', 'Lo que hoy te cansa es lo que mañana te va a hacer más fuerte.', 'Tu meta no se mueve; el que se mueve eres tú.', 'Hoy da un paso, aunque sea pequeño.'],
+    questions: ['¿Qué meta estás persiguiendo este año?', '¿Qué te motiva a levantarte cada día?', '¿Cuál es el paso pequeño que vas a dar hoy?', '¿Qué consejo le darías a alguien que quiere rendirse?', '¿De qué logro tuyo te sientes orgulloso?', '¿Qué te ayudó a seguir cuando quisiste parar?'],
+    tags: ['#Motivación', '#Superación', '#FrasesMotivadoras', '#NoTeRindas', '#Éxito', '#Disciplina']
+  },
+  gratitud: {
+    e: '🤍',
+    hooks: ['Hoy toca dar gracias {e}', 'Un momento para agradecer {e}', 'Gratitud antes que queja {e}', 'Lo bonito de lo sencillo {e}', 'Para leer y dar gracias {e}', 'Gracias por lo de hoy {e}'],
+    bodies: ['Cuando cuentas lo que tienes, lo que falta pesa menos.', 'Agradecer no cambia lo que pasó, pero cambia cómo lo vives.', 'Hay bendiciones tan cotidianas que se nos olvida verlas.', 'Un corazón agradecido encuentra paz hasta en los días grises.', 'Dar gracias también es una forma de orar.', 'Hoy mira alrededor: hay más motivos de los que crees.'],
+    questions: ['¿Qué tres cosas agradeces hoy?', '¿A quién le debes un «gracias» que todavía no le has dicho?', '¿Qué cosa sencilla te hizo feliz esta semana?', '¿Por qué das gracias hoy?', '¿Qué momento difícil hoy agradeces por lo que te enseñó?', '¿Qué bendición diaria no quieres dar por sentada?'],
+    tags: ['#Gratitud', '#Gracias', '#Agradecido', '#Bendiciones', '#FrasesBonitas', '#Paz']
+  },
+  familia: {
+    e: '🏡',
+    hooks: ['La familia primero {e}', 'Para los que valoran su hogar {e}', 'Una frase para la familia {e}', 'Esto es lo que de verdad importa {e}', 'Para quien extraña a los suyos {e}', 'El tesoro de casa {e}'],
+    bodies: ['El tiempo con los tuyos no se recupera: aprovéchalo.', 'No hace falta una familia perfecta para tener un hogar lleno de amor.', 'Llama hoy a esa persona de tu familia que hace tiempo no escuchas.', 'Lo que se aprende en casa se queda para toda la vida.', 'Una mesa compartida vale más que cualquier regalo.', 'Abraza a los tuyos mientras puedes.'],
+    questions: ['¿Qué tradición familiar no puede faltar en tu casa?', '¿Qué te enseñaron tus padres que todavía usas?', '¿Cuál es tu recuerdo favorito en familia?', '¿A quién de tu familia extrañas hoy?', '¿Qué comida te recuerda a tu casa?', '¿Qué valor quieres dejarles a tus hijos?'],
+    tags: ['#Familia', '#Hogar', '#AmorDeFamilia', '#Mamá', '#Papá', '#FrasesBonitas']
+  },
+  reflexion: {
+    e: '🌿',
+    hooks: ['Para pensar un momento {e}', 'Una reflexión para hoy {e}', 'Léelo despacio {e}', 'La vida enseña {e}', 'Esto lo aprendí con el tiempo {e}', 'Para guardar {e}'],
+    bodies: ['A veces lo que más cuesta soltar es lo que más paz te da.', 'No todo merece tu energía. Elige bien tus batallas.', 'Lo simple también puede ser lo más valioso.', 'Cada etapa trae su lección, aunque no la veamos enseguida.', 'Vive más despacio: lo bonito pasa rápido.', 'Cuida lo que tienes antes de que se vuelva un recuerdo.'],
+    questions: ['¿Qué lección te dejó este año?', '¿Qué te costó aprender pero hoy agradeces?', '¿Qué cosa sencilla valoras más ahora que antes?', '¿Qué le dirías a tu yo de hace diez años?', '¿Estás de acuerdo con esta frase?', '¿Qué te da paz cuando todo se complica?'],
+    tags: ['#Reflexión', '#Vida', '#FrasesDeVida', '#Sabiduría', '#Paz', '#Crecimiento']
+  },
+  buenasnoches: {
+    e: '🌙',
+    hooks: ['Buenas noches {e}', 'Para cerrar el día {e}', 'Antes de dormir, lee esto {e}', 'Descansa, que te lo ganaste {e}', 'Un mensaje para terminar el día {e}', 'Hora de soltar el día {e}'],
+    bodies: ['Lo que no se resolvió hoy puede esperar a mañana.', 'Deja el teléfono, respira y descansa.', 'Hoy hiciste lo que pudiste, y eso cuenta.', 'Mañana es otra oportunidad. Ahora toca recargar.', 'Duerme en paz: el día ya pasó.', 'Entrega tus preocupaciones y descansa el corazón.'],
+    questions: ['¿Qué fue lo mejor de tu día?', '¿A qué hora te vas a dormir hoy?', '¿Qué agradeces antes de dormir?', '¿Qué te ayuda a descansar cuando tienes la mente llena?', '¿Cómo te fue hoy?', '¿Qué esperas con ilusión para mañana?'],
+    tags: ['#BuenasNoches', '#DulcesSueños', '#Descansa', '#Paz', '#FrasesDeNoche', '#Bendiciones']
+  }
+};
 </script>
 <script>
 {
@@ -484,9 +558,9 @@ function scaleBox(pv,d){
 // ---------- estado ----------
 const KEY='frasesfb.v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-const S=Object.assign({cat:'buenosdias',text:'',tpl:'amanecer',accent:'#F28F3B',font:'auto',fmt:'v',sig:'',size:100,showTag:true,bn:10,bt:'mix',bc:'mix',bcats:ORDER.slice()},saved);
+const S=Object.assign({cat:'buenosdias',text:'',tpl:'amanecer',accent:'#F28F3B',font:'auto',fmt:'v',sig:'',size:100,showTag:true,bn:10,bt:'mix',bc:'mix',bcats:ORDER.slice(),cE:true,cT:true,cS:false,cv:0,copy:null},saved);
 S.text=S.text||CATS[S.cat].list[0];
-const persist=()=>{try{const{cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats}=S;localStorage.setItem(KEY,JSON.stringify({cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats}))}catch(e){}};
+const persist=()=>{try{const{cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats,cE,cT,cS}=S;localStorage.setItem(KEY,JSON.stringify({cat,tpl,accent,font,fmt,sig,size,showTag,bn,bt,bc,bcats,cE,cT,cS}))}catch(e){}};
 let batch=[],editIdx=-1;
 
 // ---------- azar con semilla ----------
@@ -510,16 +584,18 @@ function syncControls(){
   for(const b of $('fmt').children)b.setAttribute('aria-pressed',b.dataset.v===S.fmt);
   for(const b of $('tpl').children)b.setAttribute('aria-pressed',b.dataset.v===S.tpl);
   for(const b of $('acc').querySelectorAll('.sw'))b.setAttribute('aria-pressed',b.dataset.v.toLowerCase()===S.accent.toLowerCase());
+  $('ce').checked=S.cE;$('ct').checked=S.cT;$('cs').checked=S.cS;
   $('bn').value=S.bn;$('bt').value=S.bt;$('bc').value=S.bc;
   for(const b of $('bcats').children)b.setAttribute('aria-pressed',S.bcats.includes(b.dataset.v));
 }
-const cur=()=>({cat:S.cat,text:S.text,tpl:S.tpl,accent:S.accent,font:S.font,fmt:S.fmt,sig:S.sig,size:S.size,showTag:S.showTag});
+const cur=()=>({cat:S.cat,text:S.text,tpl:S.tpl,accent:S.accent,font:S.font,fmt:S.fmt,sig:S.sig,size:S.size,showTag:S.showTag,cv:S.cv,copy:S.copy});
 
 function draw(){
   const d=cur();scaleBox($('pv'),d);const px=renderInto($('sc'),d);
   const w=d.text.trim().split(/\s+/).filter(Boolean).length,c=colors(d),r=ratio(c.bg,c.fg);
   const wc=w>=6&&w<=20?'ok':'warn',rc=r>=7?'ok':r>=4.5?'':'warn';
   $('meta').innerHTML=`<span><b>${d.fmt==='v'?'1080×1350':'1080×1080'}</b></span><span class="${wc}">${w} palabras${w>20?' · conviene acortarla':w<6?' · muy corta':' · buen largo'}</span><span class="${rc}">Contraste ${r.toFixed(1)}:1${r>=7?' · excelente':r>=4.5?' · bueno':' · bajo, elige otro color'}</span><span>Letra ${px} px</span>`;
+  if(document.activeElement!==$('cp'))$('cp').value=copyFor(d);
   if(editIdx>=0){batch[editIdx]=d;drawTile(editIdx)}
   persist();
 }
@@ -529,17 +605,19 @@ function setEditing(i){
   for(const t of $('grid').children)t.classList.toggle('on',+t.dataset.i===i);
 }
 
-$('cat').onchange=e=>{S.cat=e.target.value;S.text=pick(CATS[S.cat].list,Math.random);syncControls();draw()};
-$('txt').oninput=e=>{S.text=e.target.value;draw()};
+const fresh=()=>{S.copy=null};
+$('cat').onchange=e=>{S.cat=e.target.value;S.text=pick(CATS[S.cat].list,Math.random);fresh();syncControls();draw()};
+$('txt').oninput=e=>{S.text=e.target.value;fresh();draw()};
 $('fmt').onclick=e=>{const v=e.target.dataset.v;if(v){S.fmt=v;syncControls();draw()}};
 $('tpl').onclick=e=>{const v=e.target.dataset.v;if(v){S.tpl=v;syncControls();draw()}};
 $('acc').onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v){S.accent=v;syncControls();draw()}};
 $('cc').oninput=e=>{S.accent=e.target.value;syncControls();draw()};
 $('font').onchange=e=>{S.font=e.target.value;draw()};
-$('sig').oninput=e=>{S.sig=e.target.value;draw()};
+let sigT;
+$('sig').oninput=e=>{S.sig=e.target.value;fresh();draw();clearTimeout(sigT);sigT=setTimeout(()=>batch.forEach((d,i)=>{d.sig=S.sig;drawTile(i)}),250)};
 $('sz').oninput=e=>{S.size=+e.target.value;syncControls();draw()};
 $('showtag').onchange=e=>{S.showTag=e.target.checked;draw()};
-$('rnd').onclick=()=>{const l=CATS[S.cat].list.filter(t=>t!==S.text);S.text=pick(l,Math.random);syncControls();draw()};
+$('rnd').onclick=()=>{const l=CATS[S.cat].list.filter(t=>t!==S.text);S.text=pick(l,Math.random);fresh();syncControls();draw()};
 $('edoff').onclick=()=>setEditing(-1);
 $('bn').onchange=e=>{S.bn=+e.target.value;persist()};
 $('bt').onchange=e=>{S.bt=e.target.value;persist()};
@@ -547,6 +625,31 @@ $('bc').onchange=e=>{S.bc=e.target.value;persist()};
 $('bcats').onclick=e=>{const v=e.target.dataset.v;if(!v)return;
   S.bcats=S.bcats.includes(v)?S.bcats.filter(x=>x!==v):ORDER.filter(k=>k===v||S.bcats.includes(k));
   if(!S.bcats.length)S.bcats=[v];syncControls();persist()};
+
+// ---------- texto de la publicación ----------
+function genCopy(d){
+  const C=COPY[d.cat],r=rngOf(d.text+'|'+(d.cv||0));
+  const em=s=>S.cE?s.replace('{e}',C.e):s.replace(/\s*\{e\}/,'');
+  const hook=em(pick(C.hooks,r)),body=pick(C.bodies,r),q=pick(C.questions,r);
+  const tags=C.tags.slice().sort(()=>r()-.5).slice(0,3).join(' ');
+  return [hook,S.cS?'':body,q,d.sig?'— '+d.sig:'',S.cT?tags:''].filter(Boolean).join('\n\n');
+}
+const copyFor=d=>d.copy!=null?d.copy:genCopy(d);
+const allCopies=()=>batch.map((d,i)=>`${String(i+1).padStart(2,'0')} · ${CATS[d.cat].name} · ${fname(d,i)}\n\n${copyFor(d)}`).join('\n\n------------------------------\n\n')+'\n';
+async function copyText(s,st,ok){
+  try{await navigator.clipboard.writeText(s);st.textContent=ok;return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;left:-9999px';document.body.appendChild(ta);ta.select();
+  let done=false;try{done=document.execCommand('copy')}catch(e){}ta.remove();
+  st.textContent=done?ok:'No se pudo copiar. Mantén presionado el texto y elige «Copiar».';
+}
+$('cp').oninput=e=>{S.copy=e.target.value;if(editIdx>=0){batch[editIdx].copy=S.copy;drawTile(editIdx)}};
+$('cpnew').onclick=()=>{S.cv++;S.copy=null;$('cp').value=copyFor(cur());if(editIdx>=0){batch[editIdx].cv=S.cv;batch[editIdx].copy=null;drawTile(editIdx)}};
+$('cpcopy').onclick=()=>copyText($('cp').value,$('st3'),'Texto copiado. Pégalo en tu publicación.');
+const reCopy=()=>{persist();$('cp').value=copyFor(cur());batch.forEach((d,i)=>drawTile(i))};
+$('ce').onchange=e=>{S.cE=e.target.checked;reCopy()};
+$('ct').onchange=e=>{S.cT=e.target.checked;reCopy()};
+$('cs').onchange=e=>{S.cS=e.target.checked;reCopy()};
+$('cpall').onclick=()=>copyText(allCopies(),$('st2'),`Copiados los ${batch.length} textos, numerados como las imágenes.`);
 
 // ---------- lote ----------
 function makeBatch(seed){
@@ -560,7 +663,7 @@ function makeBatch(seed){
     let tpl=S.tpl;if(S.bt==='mix'){let g=0;do{tpl=pick(CATS[cat].tpls,r)}while(tpl===lastT&&g++<6)}
     let accent=S.accent;if(S.bc==='mix'){let g=0;do{accent=pick(PAL,r)[0]}while(accent===lastA&&g++<6)}
     lastT=tpl;lastA=accent;
-    out.push({cat,text,tpl,accent,font:'auto',fmt:S.fmt,sig:S.sig,size:100,showTag:true});
+    out.push({cat,text,tpl,accent,font:'auto',fmt:S.fmt,sig:S.sig,size:100,showTag:true,cv:0,copy:null});
   }
   return out;
 }
@@ -568,15 +671,18 @@ function drawTile(i){
   const t=$('grid').children[i];if(!t)return;const d=batch[i],pv=t.querySelector('.pv');
   scaleBox(pv,d);renderInto(pv.firstElementChild,d);
   t.querySelector('small').textContent=`${i+1}. ${CATS[d.cat].name} · ${TPL[d.tpl].name}`;
+  t.querySelector('.cpt').textContent=copyFor(d);
 }
 function drawBatch(){
-  $('grid').innerHTML=batch.map((d,i)=>`<div class="tile" data-i="${i}"><div class="pv"><div class="sc"></div></div><small></small><div class="row"><button data-a="ed">Editar</button><button data-a="dl">PNG</button></div></div>`).join('');
+  $('grid').innerHTML=batch.map((d,i)=>`<div class="tile" data-i="${i}"><div class="pv"><div class="sc"></div></div><small></small><div class="row"><button data-a="ed">Editar</button><button data-a="dl">PNG</button></div><details><summary>Ver texto</summary><p class="cpt"></p><div class="row"><button data-a="cn">Otro texto</button><button data-a="cc">Copiar</button></div></details></div>`).join('');
   batch.forEach((d,i)=>drawTile(i));setEditing(-1);
 }
 $('grid').onclick=async e=>{
   const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.tile').dataset.i;
   if(a==='ed'){Object.assign(S,batch[i]);syncControls();setEditing(i);draw();$('pv').scrollIntoView({behavior:'smooth',block:'start'})}
   if(a==='dl')await saveOne(batch[i],fname(batch[i],i),e.target,$('st2'));
+  if(a==='cn'){batch[i].cv=(batch[i].cv||0)+1;batch[i].copy=null;if(editIdx===i){S.cv=batch[i].cv;S.copy=null;$('cp').value=copyFor(cur())}drawTile(i)}
+  if(a==='cc')copyText(copyFor(batch[i]),$('st2'),`Texto de la imagen ${i+1} copiado.`);
 };
 $('today').onclick=()=>{batch=makeBatch(today());drawBatch();$('st2').textContent=`Lote de hoy (${today()}): ${batch.length} imágenes.`};
 $('other').onclick=()=>{batch=makeBatch(String(Math.random()));drawBatch();$('st2').textContent=`Lote nuevo al azar: ${batch.length} imágenes.`};
@@ -610,12 +716,13 @@ $('zip').onclick=async e=>{
   if(!batch.length)return;const b=e.target;b.disabled=true;const st=$('st2');
   try{const z=new JSZip();
     for(let i=0;i<batch.length;i++){st.textContent=`Preparando imagen ${i+1} de ${batch.length}…`;z.file(fname(batch[i],i),await toBlob(batch[i]))}
+    z.file(`textos-${today()}.txt`,allCopies());
     st.textContent='Comprimiendo…';const blob=await z.generateAsync({type:'blob'});
-    await saveFile(`frases-${today()}.zip`,blob);st.textContent=`Listo: ${batch.length} imágenes en frases-${today()}.zip`;
+    await saveFile(`frases-${today()}.zip`,blob);st.textContent=`Listo: ${batch.length} imágenes y sus textos en frases-${today()}.zip`;
   }catch(err){st.textContent=errMsg(err)}
   b.disabled=false;
 };
-window.__frases={toBlob,getBatch:()=>batch,cardHTML};
+window.__frases={toBlob,getBatch:()=>batch,cardHTML,copyFor};
 
 // ---------- inicio ----------
 const ro=new ResizeObserver(()=>{scaleBox($('pv'),cur());for(const t of $('grid').children)scaleBox(t.querySelector('.pv'),batch[+t.dataset.i])});

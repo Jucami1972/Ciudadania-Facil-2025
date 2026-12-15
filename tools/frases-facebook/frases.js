@@ -191,3 +191,59 @@ const CATS = {
     ]
   }
 };
+
+// Banco para el texto de cada publicación (copy). Original, por categoría.
+// {e} se reemplaza por el emoji de la categoría o se quita si los emojis están apagados.
+// Las preguntas invitan a conversar sin pedir «comenta», «comparte» o «etiqueta»,
+// que Facebook considera cebo de interacción y castiga con menos alcance.
+const COPY = {
+  buenosdias: {
+    e: '☀️',
+    hooks: ['¡Buenos días! {e}', 'Arrancamos el día con fe {e}', 'Que este día te trate bonito {e}', 'Un mensaje para empezar la mañana {e}', 'Café, fe y ganas: así empieza hoy {e}', 'Para ti, que ya estás de pie {e}'],
+    bodies: ['Guarda esta frase para leerla cuando el día se ponga pesado.', 'No importa cómo terminó ayer: hoy tienes otra oportunidad.', 'Respira hondo, da gracias y sal con todo.', 'Que hoy te pasen cosas buenas y que tú seas una de ellas para alguien.', 'Empieza despacio, pero empieza con ánimo.', 'Lo que siembres esta mañana se nota en la tarde.'],
+    questions: ['¿Con qué empiezas tu mañana: café o té?', '¿Qué es lo primero que agradeces hoy?', '¿Desde qué ciudad nos lees esta mañana?', '¿Qué plan bonito tienes para hoy?', '¿A quién le mandarías este buenos días?', '¿Cómo amaneciste hoy?'],
+    tags: ['#BuenosDías', '#FelizDía', '#FrasesDelDía', '#Bendiciones', '#MensajesDeBuenosDías', '#DíaBendecido']
+  },
+  fe: {
+    e: '🙏',
+    hooks: ['Para quien hoy necesita fe {e}', 'Una palabra de esperanza {e}', 'Si estás esperando una respuesta, lee esto {e}', 'Dios no se olvida de ti {e}', 'Para leer con calma {e}', 'Que esta frase llegue a quien la necesita {e}'],
+    bodies: ['A veces la respuesta tarda, pero llega a su tiempo.', 'Sigue orando aunque todavía no veas cambios.', 'Lo que hoy pesa, Dios lo puede cargar contigo.', 'No sueltes tu fe: es lo que te sostiene en los días difíciles.', 'Hay procesos que no se entienden hasta que terminan.', 'La esperanza también se cuida, igual que una planta.'],
+    questions: ['¿Qué estás poniendo hoy en manos de Dios?', '¿Por qué o por quién estás orando esta semana?', '¿Qué versículo te da fuerza en los días difíciles?', '¿Cuándo sentiste que Dios te respondió a tiempo?', '¿Qué te ayuda a mantener la fe cuando todo se complica?', '¿Qué le dirías a alguien que está perdiendo la esperanza?'],
+    tags: ['#Fe', '#Esperanza', '#Dios', '#Bendiciones', '#FrasesCristianas', '#Confianza']
+  },
+  motivacion: {
+    e: '💪',
+    hooks: ['Para ti, que estás luchando por algo {e}', 'Léelo antes de rendirte {e}', 'Recordatorio del día {e}', 'Hoy toca seguir {e}', 'Esto es para los que no se rinden {e}', 'Un empujón para hoy {e}'],
+    bodies: ['Nadie ve el esfuerzo de todos los días, pero un día se va a notar.', 'No tienes que hacerlo perfecto; tienes que hacerlo.', 'Cada pequeño avance cuenta, aunque parezca poco.', 'Lo que hoy te cansa es lo que mañana te va a hacer más fuerte.', 'Tu meta no se mueve; el que se mueve eres tú.', 'Hoy da un paso, aunque sea pequeño.'],
+    questions: ['¿Qué meta estás persiguiendo este año?', '¿Qué te motiva a levantarte cada día?', '¿Cuál es el paso pequeño que vas a dar hoy?', '¿Qué consejo le darías a alguien que quiere rendirse?', '¿De qué logro tuyo te sientes orgulloso?', '¿Qué te ayudó a seguir cuando quisiste parar?'],
+    tags: ['#Motivación', '#Superación', '#FrasesMotivadoras', '#NoTeRindas', '#Éxito', '#Disciplina']
+  },
+  gratitud: {
+    e: '🤍',
+    hooks: ['Hoy toca dar gracias {e}', 'Un momento para agradecer {e}', 'Gratitud antes que queja {e}', 'Lo bonito de lo sencillo {e}', 'Para leer y dar gracias {e}', 'Gracias por lo de hoy {e}'],
+    bodies: ['Cuando cuentas lo que tienes, lo que falta pesa menos.', 'Agradecer no cambia lo que pasó, pero cambia cómo lo vives.', 'Hay bendiciones tan cotidianas que se nos olvida verlas.', 'Un corazón agradecido encuentra paz hasta en los días grises.', 'Dar gracias también es una forma de orar.', 'Hoy mira alrededor: hay más motivos de los que crees.'],
+    questions: ['¿Qué tres cosas agradeces hoy?', '¿A quién le debes un «gracias» que todavía no le has dicho?', '¿Qué cosa sencilla te hizo feliz esta semana?', '¿Por qué das gracias hoy?', '¿Qué momento difícil hoy agradeces por lo que te enseñó?', '¿Qué bendición diaria no quieres dar por sentada?'],
+    tags: ['#Gratitud', '#Gracias', '#Agradecido', '#Bendiciones', '#FrasesBonitas', '#Paz']
+  },
+  familia: {
+    e: '🏡',
+    hooks: ['La familia primero {e}', 'Para los que valoran su hogar {e}', 'Una frase para la familia {e}', 'Esto es lo que de verdad importa {e}', 'Para quien extraña a los suyos {e}', 'El tesoro de casa {e}'],
+    bodies: ['El tiempo con los tuyos no se recupera: aprovéchalo.', 'No hace falta una familia perfecta para tener un hogar lleno de amor.', 'Llama hoy a esa persona de tu familia que hace tiempo no escuchas.', 'Lo que se aprende en casa se queda para toda la vida.', 'Una mesa compartida vale más que cualquier regalo.', 'Abraza a los tuyos mientras puedes.'],
+    questions: ['¿Qué tradición familiar no puede faltar en tu casa?', '¿Qué te enseñaron tus padres que todavía usas?', '¿Cuál es tu recuerdo favorito en familia?', '¿A quién de tu familia extrañas hoy?', '¿Qué comida te recuerda a tu casa?', '¿Qué valor quieres dejarles a tus hijos?'],
+    tags: ['#Familia', '#Hogar', '#AmorDeFamilia', '#Mamá', '#Papá', '#FrasesBonitas']
+  },
+  reflexion: {
+    e: '🌿',
+    hooks: ['Para pensar un momento {e}', 'Una reflexión para hoy {e}', 'Léelo despacio {e}', 'La vida enseña {e}', 'Esto lo aprendí con el tiempo {e}', 'Para guardar {e}'],
+    bodies: ['A veces lo que más cuesta soltar es lo que más paz te da.', 'No todo merece tu energía. Elige bien tus batallas.', 'Lo simple también puede ser lo más valioso.', 'Cada etapa trae su lección, aunque no la veamos enseguida.', 'Vive más despacio: lo bonito pasa rápido.', 'Cuida lo que tienes antes de que se vuelva un recuerdo.'],
+    questions: ['¿Qué lección te dejó este año?', '¿Qué te costó aprender pero hoy agradeces?', '¿Qué cosa sencilla valoras más ahora que antes?', '¿Qué le dirías a tu yo de hace diez años?', '¿Estás de acuerdo con esta frase?', '¿Qué te da paz cuando todo se complica?'],
+    tags: ['#Reflexión', '#Vida', '#FrasesDeVida', '#Sabiduría', '#Paz', '#Crecimiento']
+  },
+  buenasnoches: {
+    e: '🌙',
+    hooks: ['Buenas noches {e}', 'Para cerrar el día {e}', 'Antes de dormir, lee esto {e}', 'Descansa, que te lo ganaste {e}', 'Un mensaje para terminar el día {e}', 'Hora de soltar el día {e}'],
+    bodies: ['Lo que no se resolvió hoy puede esperar a mañana.', 'Deja el teléfono, respira y descansa.', 'Hoy hiciste lo que pudiste, y eso cuenta.', 'Mañana es otra oportunidad. Ahora toca recargar.', 'Duerme en paz: el día ya pasó.', 'Entrega tus preocupaciones y descansa el corazón.'],
+    questions: ['¿Qué fue lo mejor de tu día?', '¿A qué hora te vas a dormir hoy?', '¿Qué agradeces antes de dormir?', '¿Qué te ayuda a descansar cuando tienes la mente llena?', '¿Cómo te fue hoy?', '¿Qué esperas con ilusión para mañana?'],
+    tags: ['#BuenasNoches', '#DulcesSueños', '#Descansa', '#Paz', '#FrasesDeNoche', '#Bendiciones']
+  }
+};
