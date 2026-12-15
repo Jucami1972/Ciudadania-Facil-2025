@@ -5,7 +5,7 @@
  * Simula un oficial de inmigración USCIS entrenado con datos del formulario N-400
  * 
  * NOTA: Este servicio funciona con o sin OpenAI API.
- * Si tienes EXPO_PUBLIC_OPENAI_API_KEY configurada, usará GPT-4o-mini.
+ * La IA (GPT-4o-mini) se usa solo a través del backend; la app no lleva la API key.
  * Si no, usará respuestas predefinidas inteligentes.
  * 
  * También puede usar el backend si USE_BACKEND está habilitado.
@@ -344,87 +344,18 @@ class AIInterviewN400Service {
   }
 
   /**
-   * Verifica si OpenAI está disponible
+   * La app ya no llama a OpenAI directamente: la API key no debe ir dentro de la app.
+   * La IA se usa a través del backend (USE_BACKEND); si no responde, se usan
+   * las respuestas predefinidas.
    */
   private isOpenAIAvailable(): boolean {
-    const apiKey = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
-    const isAvailable = !!apiKey && apiKey.trim().length > 0;
-    
-    if (__DEV__) {
-      if (isAvailable) {
-        console.log('✅ OpenAI API Key detectada');
-      } else {
-        console.warn('⚠️ OpenAI API Key no encontrada. Usando respuestas predefinidas.');
-      }
-    }
-    
-    return isAvailable;
+    return false;
   }
 
-  /**
-   * Llama a la API de OpenAI usando fetch (más compatible con React Native)
-   */
   private async callOpenAIAPI(
-    messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+    _messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
   ): Promise<string | null> {
-    const apiKey = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
-    if (!apiKey) {
-      return null;
-    }
-
-    try {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: messages,
-          temperature: 0.7,
-          max_tokens: 400,
-          response_format: { type: "json_object" }
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const errorCode = errorData?.error?.code;
-        const errorType = errorData?.error?.type;
-        const isQuotaError = response.status === 429 && (errorCode === 'insufficient_quota' || errorType === 'insufficient_quota');
-        
-        // Manejar error de cuota insuficiente específicamente
-        if (isQuotaError) {
-          // Solo mostrar un mensaje informativo claro, sin detalles de error innecesarios
-          if (__DEV__) {
-            console.warn('⚠️ OpenAI API: Cuota insuficiente. Se usará respuesta predefinida automáticamente.');
-            console.warn('💡 Para resolver: Verifica tu plan y facturación en https://platform.openai.com/account/billing');
-          }
-          // Retornar null para activar fallback predefinido (sin log de error detallado)
-          return null;
-        }
-        
-        // Para otros errores (no cuota), mostrar log completo para debugging
-        console.error('❌ Error en OpenAI API:', response.status, errorData);
-        if (__DEV__) {
-          console.error('Error details:', JSON.stringify(errorData, null, 2));
-        }
-        return null;
-      }
-
-      const data = await response.json();
-      const content = data.choices?.[0]?.message?.content;
-      
-      if (__DEV__ && content) {
-        console.log('✅ Respuesta de OpenAI recibida:', content.substring(0, 100) + '...');
-      }
-      
-      return content ? content.trim() : null;
-    } catch (error) {
-      console.error('Error llamando a OpenAI API:', error);
-      return null;
-    }
+    return null;
   }
 
   /**

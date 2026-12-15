@@ -25,8 +25,8 @@ import aiInterviewN400Service, { InterviewContext } from '../../services/aiInter
 import WebLayout from '../../components/layout/WebLayout';
 import { useIsWebDesktop } from '../../hooks/useIsWebDesktop';
 import { USE_BACKEND, BACKEND_URL } from '../../constants/backend';
+import { transcribeAudio as transcribeAudioViaBackend, textToSpeech as textToSpeechViaBackend } from '../../services/aiProxy';
 
-const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY || '';
 
 const isWeb = Platform.OS === 'web';
 
@@ -182,10 +182,6 @@ const AIInterviewN400ScreenModerno = () => {
 
   // ========== OpenAI TTS — voz natural del oficial ==========
   const speakMessage = async (text: string): Promise<void> => {
-    if (!OPENAI_API_KEY) {
-      if (__DEV__) console.warn('No OPENAI_API_KEY — TTS desactivado');
-      return;
-    }
     setIsSpeaking(true);
     try {
       // Detener audio previo
@@ -195,35 +191,7 @@ const AIInterviewN400ScreenModerno = () => {
       }
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
 
-      const response = await fetch('https://api.openai.com/v1/audio/speech', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'tts-1',
-          voice: 'nova',
-          input: text,
-          speed: 0.95,
-          response_format: 'mp3',
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`TTS API error: ${response.status}`);
-      }
-
-      const blob = await response.blob();
-      const reader = new FileReader();
-      const base64 = await new Promise<string>((resolve, reject) => {
-        reader.onloadend = () => {
-          const result = reader.result as string;
-          resolve(result.split(',')[1]);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
+      const base64 = await textToSpeechViaBackend(text, { voice: 'nova', speed: 0.95 });
 
       const { sound } = await Audio.Sound.createAsync(
         { uri: `data:audio/mp3;base64,${base64}` },
@@ -302,31 +270,8 @@ const AIInterviewN400ScreenModerno = () => {
   };
 
   const transcribeAndSend = async (uri: string) => {
-    if (!OPENAI_API_KEY) {
-      Alert.alert('Error', 'No se encontró EXPO_PUBLIC_OPENAI_API_KEY');
-      setIsTranscribing(false);
-      return;
-    }
     try {
-      const formData = new FormData();
-      formData.append('file', {
-        uri,
-        name: 'audio.m4a',
-        type: 'audio/m4a',
-      } as any);
-      formData.append('model', 'whisper-1');
-      formData.append('language', 'en');
-
-      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Accept': 'application/json',
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
+      const data = { text: await transcribeAudioViaBackend(uri, 'en') };
       if (data.text && data.text.trim()) {
         setUserInput(data.text.trim());
       } else {

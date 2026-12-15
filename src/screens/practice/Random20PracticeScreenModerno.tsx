@@ -26,6 +26,7 @@ import { questionAudioMap } from '../../assets/audio/questions/questionsMap';
 import { answerAudioMap } from '../../assets/audio/answers/answersMap';
 import { isAnswerCorrect } from '../../utils/answerValidation';
 import { audioManager } from '../../services/AudioManagerService';
+import { transcribeAudio as transcribeAudioViaBackend } from '../../services/aiProxy';
 
 const TOTAL_QUESTIONS = 10;
 const PASS_THRESHOLD = 6;
@@ -275,33 +276,8 @@ const Random20PracticeScreenModerno = () => {
 
   // ========== TRANSCRIPTION ==========
   const transcribeAudio = async (uri: string) => {
-    const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
-    if (!OPENAI_API_KEY) {
-      Alert.alert('Error', 'No se encontró EXPO_PUBLIC_OPENAI_API_KEY');
-      setIsTranscribing(false);
-      return;
-    }
-
     try {
-      const formData = new FormData();
-      formData.append('file', {
-        uri,
-        name: 'audio.m4a',
-        type: 'audio/m4a',
-      } as any);
-      formData.append('model', 'whisper-1');
-      formData.append('language', 'en');
-
-      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Accept': 'application/json',
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
+      const data = { text: await transcribeAudioViaBackend(uri, 'en') };
       if (data.text) {
         setTranscribedText(data.text);
         evaluateAnswer(data.text, uri);

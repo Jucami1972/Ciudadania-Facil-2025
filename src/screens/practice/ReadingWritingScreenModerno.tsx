@@ -23,6 +23,7 @@ import { Audio } from 'expo-av';
 import { NavigationProps } from '../../types/navigation';
 import { readingWritingQuestions, ReadingWritingQuestion } from '../../data/readingWritingQuestions';
 import { readingAudioMap, writingAudioMap } from '../../assets/audio/reading_writing/readingWritingAudioMap';
+import { transcribeAudio as transcribeAudioViaBackend } from '../../services/aiProxy';
 
 const ReadingWritingScreenModerno = () => {
   const insets = useSafeAreaInsets();
@@ -194,33 +195,8 @@ const ReadingWritingScreenModerno = () => {
   };
 
   const transcribeAudio = async (uri: string) => {
-    const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
-    if (!OPENAI_API_KEY) {
-      alert("Error: No se encontró EXPO_PUBLIC_OPENAI_API_KEY");
-      setIsTranscribing(false);
-      return;
-    }
-
     try {
-      const formData = new FormData();
-      formData.append('file', {
-        uri: uri,
-        name: 'audio.m4a',
-        type: 'audio/m4a',
-      } as any);
-      formData.append('model', 'whisper-1');
-      formData.append('language', 'en'); 
-
-      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Accept': 'application/json',
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
+      const data = { text: await transcribeAudioViaBackend(uri, 'en') };
       if (data.text) {
         setTranscribedText(data.text);
         evaluatePronunciation(data.text);
